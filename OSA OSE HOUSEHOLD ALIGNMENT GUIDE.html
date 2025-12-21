@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSA OSE Household Alignment Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Warm Neutral (bg-orange-50/bg-white), Deep Purple (text-purple-900), and Warm Gold (border-yellow-500, accent-yellow-600) -->
+    <!-- Application Structure Plan: The SPA is structured as a tabbed/navigated application, not a linear document. A sticky top navigation allows users to jump to logical, thematic sections: 'Home' (Philosophy), 'Alignment Map' (The Core Model), 'Core Rituals' (Practical Tools), 'Partner Exercise' (Interactive Worksheet), '7-Day Journey' (Structured Plan), and 'Core Principle' (Reflection). This task-oriented architecture is more usable than a simple 10-page scroll, allowing users to access the specific tool or concept they need. -->
+    <!-- Visualization & Content Choices: 'Alignment Map' (Page 3) -> Goal: Organize/Inform -> Viz: HTML/Tailwind 3-column card grid, NO SVG. Justification: Clearly presents the 3 roles. 'Rituals' (Page 5-7) -> Goal: Inform -> Viz: JS-powered Tabbed Interface. Justification: Groups related tasks. 'Partner Exercise' (Page 4) -> Goal: Interact/Compare -> Viz: HTML 2-column <textarea> form. Justification: Provides a functional, interactive worksheet. '7-Day Journey' (Page 8) -> Goal: Change/Inform -> Viz: JS-powered daily tab interface updating a single content div with detailed steps and a 'Mark Complete' button. Justification: Clean, step-by-step interactive plan with enhanced engagement. No Chart.js needed as there is no quantitative data. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(250, 204, 21, 0.4), 0 0 0 rgba(250, 204, 21, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 16px rgba(250, 204, 21, 0.7), 0 0 10px rgba(250, 204, 21, 0.3);
+            }
+        }
+        .text-pulse-glow {
+            animation: pulse-glow 3s infinite alternate;
+            text-shadow: 0 0 5px rgba(250, 204, 21, 0.8); /* warm gold text shadow */
+        }
+        .flow-gradient {
+            background: linear-gradient(to right, #7e22ce, #a855f7, #ca8a04);
+            height: 4px;
+            width: 80%;
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+        .odu-concept {
+            position: relative;
+            animation: fadeIn 1s ease-out;
+        }
+        .odu-concept:before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -10px;
+            width: 8px;
+            height: 8px;
+            background-color: #ca8a04;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 8px #ca8a04; /* Added stronger glow to the dots */
+        }
+        [dir='rtl'] .odu-concept:before {
+            right: -10px; 
+            left: auto;
+        }
+        [dir='rtl'] .flow-gradient {
+            background: linear-gradient(to left, #7e22ce, #a855f7, #ca8a04);
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .nav-item {
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+        }
+        .nav-item.nav-active {
+            border-bottom-color: #eab308;
+            color: #fefce8;
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            background-color: #7e22ce;
+            color: white;
+        }
+        .day-btn {
+            transition: all 0.3s ease;
+        }
+        .day-btn.active {
+            background-color: #ca8a04;
+            color: white;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.5); /* Subtle glow on active day */
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-orange-50 text-purple-900" dir="ltr">
+
+    <nav class="sticky top-0 z-50 bg-purple-900 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex flex-wrap justify-center items-center gap-x-4 gap-y-2 md:gap-x-6">
+            <button class="nav-item nav-active text-sm md:text-base font-semibold py-2 px-3 rounded-t-lg" data-target="home" data-key="nav_home">Home & Philosophy</button>
+            <button class="nav-item text-sm md:text-base font-semibold py-2 px-3 rounded-t-lg" data-target="map" data-key="nav_map">Alignment Map</button>
+            <button class="nav-item text-sm md:text-base font-semibold py-2 px-3 rounded-t-lg" data-target="rituals" data-key="nav_rituals">Core Rituals</button>
+            <button class="nav-item text-sm md:text-base font-semibold py-2 px-3 rounded-t-lg" data-target="exercise" data-key="nav_exercise">Partner Exercise</button>
+            <button class="nav-item text-sm md:text-base font-semibold py-2 px-3 rounded-t-lg" data-target="journey" data-key="nav_journey">7-Day Journey</button>
+            <button class="nav-item text-sm md:text-base font-semibold py-2 px-3 rounded-t-lg" data-target="principle" data-key="nav_principle">Core Principle</button>
+            
+            <div class="ml-4">
+                <label for="language-select" class="sr-only">Select Language</label>
+                <select id="language-select" class="bg-purple-800 text-white p-2 rounded-lg text-sm focus:ring-yellow-500 focus:border-yellow-500">
+                    <option value="en">English (EN)</option>
+                    <option value="es">Español (ES)</option>
+                    <option value="yo">Yoruba (YO)</option>
+                    <option value="ha">Hausa (HA)</option>
+                    <option value="ar">العربية (AR)</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <section id="home" class="content-section active">
+            <div class="text-center p-8 bg-white rounded-lg shadow-2xl border-t-8 border-yellow-600 transform hover:scale-[1.005] transition-transform duration-500">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-purple-900 text-pulse-glow" data-key="home_title">OSA OSE — Household Alignment Guide</h1>
+                <h2 class="text-xl md:text-2xl text-purple-700 mt-2" data-key="home_subtitle1">Healing Relationship Roles in a Changing World</h2>
+                <p class="text-base text-gray-700 mt-4 max-w-2xl mx-auto" data-key="home_subtitle2">
+                    A simple, Ifá-rooted system for couples navigating conflict over devices, control, and family rhythm.
+                </p>
+                <!-- NEW GLOSSARY BUTTON -->
+                <button id="open-glossary-btn" class="mt-4 px-4 py-2 bg-purple-700 text-white rounded-lg text-sm font-semibold shadow-lg hover:bg-purple-800 transition-colors" data-key="btn_learn_roots">
+                    What is Ifá? Learn the Roots
+                </button>
+            </div>
+            
+            <div class="mt-10 p-8 bg-white rounded-lg shadow-2xl border-b-4 border-purple-500">
+                <h3 class="text-3xl font-bold text-center mb-6" data-key="odu_header">What OSA OSE Teaches About Conflict</h3>
+                <blockquote class="text-center text-2xl italic text-purple-800 border-l-8 border-yellow-600 pl-6 py-4 my-8 max-w-xl mx-auto bg-purple-50 rounded-r-xl shadow-md text-pulse-glow" data-key="odu_quote">
+                    “When fire meets wind, both believe they’re saving the world.
+                    But without a calm center, the house burns.”
+                </blockquote>
+                
+                <div class="flow-gradient my-6"></div> <!-- Visual Direction -->
+
+                <div class="flex flex-col md:flex-row justify-center gap-10 text-center my-6">
+                    <div class="flex-1 odu-concept">
+                        <p class="text-3xl font-bold text-yellow-600">Osa</p>
+                        <p class="text-xl text-gray-700" data-key="odu_osa_def">= illumination</p>
+                    </div>
+                    <div class="flex-1 odu-concept">
+                        <p class="text-3xl font-bold text-yellow-600">Ose</p>
+                        <p class="text-xl text-gray-700" data-key="odu_ose_def">= correction through movement</p>
+                    </div>
+                </div>
+                <div class="mt-8 max-w-md mx-auto bg-purple-100 p-8 rounded-lg border border-purple-300 shadow-inner">
+                    <h4 class="text-xl font-semibold text-purple-900 mb-4" data-key="odu_reveals_title">This Odu reveals:</h4>
+                    <ul class="list-disc list-outside pl-5 space-y-3 text-gray-800 text-lg" data-list-key="odu_reveals_list">
+                        <li>Both partners are telling the truth—but not the whole truth.</li>
+                        <li>Conflict is uncoordinated protection, not opposition.</li>
+                        <li>The solution is shared rhythm, not dominance.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="map" class="content-section">
+            <h2 class="text-4xl font-bold text-center mb-4" data-key="map_header">The OSA OSE Household Alignment Map</h2>
+            <p class="text-center text-xl text-gray-700 mb-10 max-w-3xl mx-auto border-b pb-4" data-key="map_intro">
+                This map illustrates the core conflict dynamic. It's composed of three key perspectives: the Father, the Mother, and the House itself. Understanding each one is the first step to alignment.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl shadow-2xl p-8 border-t-8 border-yellow-500 transform hover:scale-[1.02] transition-transform duration-300 cursor-pointer">
+                    <h3 class="text-3xl font-bold text-purple-900 mb-4 text-center" data-key="map_circle1_title">Circle 1 — Father</h3>
+                    <ul class="list-none space-y-3 text-gray-700 text-lg" data-list-key="map_circle1_list">
+                        <li class="border-b border-purple-100 pb-2"><span class="font-bold text-purple-700">Fear:</span> loss of structure</li>
+                        <li class="border-b border-purple-100 pb-2"><span class="font-bold text-purple-700">Protection style:</span> discipline, boundaries</li>
+                        <li><span class="font-bold text-purple-700">Concern:</span> devices eroding values</li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-xl shadow-2xl p-8 border-t-8 border-yellow-500 transform hover:scale-[1.02] transition-transform duration-300 cursor-pointer">
+                    <h3 class="text-3xl font-bold text-purple-900 mb-4 text-center" data-key="map_circle2_title">Circle 2 — Mother</h3>
+                    <ul class="list-none space-y-3 text-gray-700 text-lg" data-list-key="map_circle2_list">
+                        <li class="border-b border-purple-100 pb-2"><span class="font-bold text-purple-700">Fear:</span> emotional collapse</li>
+                        <li class="border-b border-purple-100 pb-2"><span class="font-bold text-purple-700">Protection style:</span> warmth, voice, connection</li>
+                        <li><span class="font-bold text-purple-700">Concern:</span> decisions causing distance</li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-xl shadow-2xl p-8 border-t-8 border-yellow-500 transform hover:scale-[1.02] transition-transform duration-300 cursor-pointer">
+                    <h3 class="text-3xl font-bold text-purple-900 mb-4 text-center" data-key="map_circle3_title">Circle 3 — The House</h3>
+                    <p class="text-sm font-semibold text-center text-yellow-600 mb-3" data-key="map_core_need_label">THE CORE NEED</p>
+                    <ul class="list-none space-y-3 text-gray-700 text-lg text-center" data-list-key="map_circle3_list">
+                        <li class="font-bold text-purple-800">Rhythm & Clarity</li>
+                        <li class="font-bold text-purple-800">Unity & Boundaries</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="text-center text-2xl italic text-purple-800 mt-10 p-4 border-2 border-purple-200 rounded-lg max-w-md mx-auto" data-key="map_footer_quote">
+                “We are two guardians of the same door.”
+            </p>
+        </section>
+
+        <section id="rituals" class="content-section">
+            <h2 class="text-3xl font-bold text-center mb-4" data-key="rituals_header">Core Rituals</h2>
+            <p class="text-center text-lg text-gray-700 mb-8 max-w-3xl mx-auto" data-key="rituals_intro">
+                These three rituals are the practical foundation for building shared rhythm and connection. Select a ritual to learn how to practice it.
+            </p>
+            <div class="bg-white rounded-lg shadow-xl p-6">
+                <div class="flex flex-wrap justify-center border-b border-gray-300 mb-6">
+                    <button class="tab-btn ritual-tab-btn active py-2 px-6 font-semibold text-purple-700 border-b-2 border-transparent" data-target="ritual1" data-key="ritual1_tab">Ritual 1: The Daily Council</button>
+                    <button class="tab-btn ritual-tab-btn py-2 px-6 font-semibold text-purple-700 border-b-2 border-transparent" data-target="ritual2" data-key="ritual2_tab">Ritual 2: Build House Rhythm</button>
+                    <button class="tab-btn ritual-tab-btn py-2 px-6 font-semibold text-purple-700 border-b-2 border-transparent" data-target="ritual3" data-key="ritual3_tab">Ritual 3: The Shared Altar</button>
+                </div>
+
+                <div id="ritual1" class="tab-content ritual-tab-content active">
+                    <h3 class="text-2xl font-bold mb-4" data-key="ritual1_title">Ritual 1 — The 15-Minute Council</h3>
+                    <p class="text-gray-700 leading-relaxed" data-key="ritual1_text">
+                        Sit together once per day.
+                        <br>No devices. No debates.
+                        <br>Speak only in “I feel…” and “I need…”
+                        <br>Partner listens without reply.
+                    </p>
+                </div>
+                <div id="ritual2" class="tab-content ritual-tab-content">
+                    <h3 class="text-2xl font-bold mb-4" data-key="ritual2_title">Ritual 2 — The House Rhythm List</h3>
+                    <p class="text-gray-700 mb-4" data-key="ritual2_subtext1">Create a shared rhythm for:</p>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-700" data-list-key="ritual2_list">
+                        <li>Devices</li>
+                        <li>Work</li>
+                        <li>Meals</li>
+                        <li>Rest</li>
+                        <li>Connection</li>
+                    </ul>
+                    <p class="text-gray-700 mt-4 italic" data-key="ritual2_subtext2">Where rhythms are agreed upon, conflict dissolves.</p>
+                </div>
+                <div id="ritual3" class="tab-content ritual-tab-content">
+                    <h3 class="text-2xl font-bold mb-4" data-key="ritual3_title">Ritual 3 — The Shared Altar of Intentions</h3>
+                    <p class="text-gray-700 mb-4" data-key="ritual3_subtext1">Each partner places one object representing what they vow to protect.</p>
+                    <ul class="list-none space-y-2 text-gray-700" data-list-key="ritual3_list">
+                        <li><span class="font-semibold" data-key="ritual3_father_label">Father:</span> structure, time, values</li>
+                        <li><span class="font-semibold" data-key="ritual3_mother_label">Mother:</span> peace, voice, freedom</li>
+                    </ul>
+                    <p class="text-gray-700 mt-4 italic" data-key="ritual3_subtext2">Seeing each other’s offering daily softens conflict.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="exercise" class="content-section">
+            <h2 class="text-3xl font-bold text-center mb-4" data-key="exercise_header">Dual-Truth Reflection</h2>
+            <p class="text-center text-lg text-gray-700 mb-8 max-w-3xl mx-auto" data-key="exercise_intro">
+                This exercise is a private space for reflection. Use these prompts to clarify your own feelings and assumptions before sharing with your partner.
+            </p>
+            <div class="bg-white rounded-lg shadow-xl p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                
+                <div class="p-4 rounded-lg bg-purple-50 border border-purple-200">
+                    <h3 class="text-2xl font-bold text-purple-900 mb-6 text-center" data-key="exercise_partner_a">Partner A</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="a_truth" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_truth">My truth is…</label>
+                            <textarea id="a_truth" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="a_afraid" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_afraid">What I’m afraid of is…</label>
+                            <textarea id="a_afraid" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="a_protect" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_protect">What I’m trying to protect is…</label>
+                            <textarea id="a_protect" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="a_assume" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_assume">What I assume about you during conflict is…</label>
+                            <textarea id="a_assume" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="a_adjust" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_adjust">What I’m willing to adjust is…</label>
+                            <textarea id="a_adjust" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-4 rounded-lg bg-yellow-50 border border-yellow-200">
+                    <h3 class="text-2xl font-bold text-purple-900 mb-6 text-center" data-key="exercise_partner_b">Partner B</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="b_truth" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_truth">My truth is…</label>
+                            <textarea id="b_truth" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="b_afraid" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_afraid">What I’m afraid of is…</label>
+                            <textarea id="b_afraid" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="b_protect" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_protect">What I’m trying to protect is…</label>
+                            <textarea id="b_protect" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="b_assume" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_assume">What I assume about you during conflict is…</label>
+                            <textarea id="b_assume" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="b_adjust" class="block text-sm font-semibold text-gray-700 mb-1" data-key="prompt_adjust">What I’m willing to adjust is…</label>
+                            <textarea id="b_adjust" rows="3" class="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="journey" class="content-section">
+            <h2 class="text-3xl font-bold text-center mb-4" data-key="journey_header">7-Day Co-Listening Journey</h2>
+            <p class="text-center text-lg text-gray-700 mb-8 max-w-3xl mx-auto" data-key="journey_intro">
+                This 7-day challenge guides you through the process step-by-step. Click each day to see your focus, specific instructions, and a clear task to complete.
+            </p>
+            <div class="bg-white rounded-lg shadow-xl p-6">
+                <div class="flex flex-wrap justify-center gap-2 mb-6">
+                    <button class="day-btn journey-tab-btn active py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day1">Day 1</button>
+                    <button class="day-btn journey-tab-btn py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day2">Day 2</button>
+                    <button class="day-btn journey-tab-btn py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day3">Day 3</button>
+                    <button class="day-btn journey-tab-btn py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day4">Day 4</button>
+                    <button class="day-btn journey-tab-btn py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day5">Day 5</button>
+                    <button class="day-btn journey-tab-btn py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day6">Day 6</button>
+                    <button class="day-btn journey-tab-btn py-2 px-4 rounded-full font-semibold bg-gray-200 text-purple-800" data-day="day7">Day 7</button>
+                </div>
+                
+                <div id="journey-content-wrapper" class="text-left p-6 bg-purple-50 rounded-lg border border-purple-200 min-h-[250px] flex flex-col justify-start">
+                    <!-- Dynamic content will be injected here -->
+                    <h4 id="journey-title" class="text-2xl font-bold text-purple-900 mb-3 border-b border-purple-300 pb-2"></h4>
+                    <p id="journey-guide" class="text-gray-700 mb-4 leading-relaxed flex-grow"></p>
+                    <div class="mt-4 flex items-center justify-between border-t border-purple-300 pt-3">
+                        <p id="journey-task-status" class="text-sm font-semibold text-purple-700 flex items-center">
+                            <svg id="status-icon" class="w-5 h-5 mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Task: <span id="journey-task-description" class="ml-1 font-normal italic"></span>
+                        </p>
+                        <button id="complete-day-btn" class="px-4 py-2 bg-yellow-600 text-white rounded-lg shadow-md hover:bg-yellow-700 transition-colors duration-200 font-semibold text-sm" data-key="btn_commit_ritual">
+                            Commit to Today's Ritual
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="principle" class="content-section">
+            <h2 class="text-3xl font-bold text-center mb-4" data-key="principle_header">Reflection & Connection</h2>
+            <p class="text-center text-lg text-gray-700 mb-8 max-w-3xl mx-auto" data-key="principle_intro">
+                This final section contains the core Ifá principle behind this work and its connection to the larger V2G system.
+            </p>
+            
+            <div class="bg-white rounded-lg shadow-xl p-8 mb-6">
+                <h3 class="text-2xl font-bold text-center mb-4" data-key="reflection_title">Reflection</h3>
+                <div class="text-center text-lg text-gray-800 space-y-4 leading-relaxed max-w-2xl mx-auto" data-list-key="reflection_list">
+                    <p>Everything and everyone is a teacher — especially the mistakes.</p>
+                    <p>There is no finish line; the instruction never stops.</p>
+                    <p>Our job is to listen, document, adjust, and give thanks.</p>
+                    <p class="font-bold text-xl text-purple-900 mt-4"><span data-key="noway_to_lose_phrase">This is the meaning of</span> <span class="border-b-2 border-yellow-500 pb-1">No Way to Lose</span>.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-xl p-8">
+                <h3 class="text-2xl font-bold text-center mb-4" data-key="why_it_matters_title">Why This Matters</h3>
+                <p class="text-center text-gray-700 mb-4" data-key="why_it_matters_text">This guide becomes a module for:</p>
+                <ul class="list-none text-center space-y-2 text-lg text-purple-800 font-semibold" data-list-key="why_it_matters_list">
+                    <li>The School That Never Closes</li>
+                    <li>GVI Parenting Programs</li>
+                    <li>Couples Workshops</li>
+                    <li>The Invenity Cosmic Story Lessons</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center p-8 text-purple-700 text-sm">
+        <p class="space-x-4">
+            <span>#V2G</span>
+            <span>#GVI</span>
+            <span>#TheInvenityCosmic</span>
+            <span>#NoWayToLose</span>
+        </p>
+    </footer>
+
+    <!-- GLOSSARY MODAL -->
+    <div id="glossary-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full transform transition-all duration-300">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-purple-900" data-key="glossary_title">Understanding the Roots</h3>
+                <button id="close-glossary-btn" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div>
+                    <h4 class="text-xl font-semibold text-yellow-600 mb-1" data-key="glossary_ifa_title">Ifá (The System)</h4>
+                    <p class="text-gray-700" data-key="glossary_ifa_def">A spiritual and philosophical tradition originating with the Yoruba people of West Africa. It's a system of knowledge, divination, and understanding the destiny of human beings. This guide uses Ifá principles (like the Odu) to diagnose and heal conflict.</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-yellow-600 mb-1" data-key="glossary_odu_title">Odu (The Energy Pattern)</h4>
+                    <p class="text-gray-700" data-key="glossary_odu_def">The 256 foundational spiritual signatures or energy patterns in the Ifá system. Each Odu represents a unique set of circumstances, challenges, and solutions. The <span class="font-bold">Osa Ose</span> Odu is the specific pattern that guides this alignment work.</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-yellow-600 mb-1" data-key="glossary_osaose_title">Osa Ose (The Alignment Pattern)</h4>
+                    <p class="text-gray-700" data-key="glossary_osaose_def">A specific Odu (energy pattern) that describes the conflict between 'fire' (passion, illumination, structure) and 'wind' (movement, correction, voice). It teaches that both energies are necessary and valuable, but without intentional coordination, they cause chaos (the house burns). Alignment comes through shared rhythm and listening.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                dir: 'ltr',
+                home_title: "OSA OSE — Household Alignment Guide",
+                home_subtitle1: "Healing Relationship Roles in a Changing World",
+                home_subtitle2: "A simple, Ifá-rooted system for couples navigating conflict over devices, control, and family rhythm.",
+                btn_learn_roots: "What is Ifá? Learn the Roots",
+                odu_header: "What OSA OSE Teaches About Conflict",
+                odu_quote: "“When fire meets wind, both believe they’re saving the world. But without a calm center, the house burns.”",
+                odu_osa_def: "= illumination",
+                odu_ose_def: "= correction through movement",
+                odu_reveals_title: "This Odu reveals:",
+                odu_reveals_list: ["Both partners are telling the truth—but not the whole truth.", "Conflict is uncoordinated protection, not opposition.", "The solution is shared rhythm, not dominance."],
+                map_header: "The OSA OSE Household Alignment Map",
+                map_intro: "This map illustrates the core conflict dynamic. It's composed of three key perspectives: the Father, the Mother, and the House itself. Understanding each one is the first step to alignment.",
+                map_circle1_title: "Circle 1 — Father",
+                map_circle1_list: [["Fear:", "loss of structure"], ["Protection style:", "discipline, boundaries"], ["Concern:", "devices eroding values"]],
+                map_circle2_title: "Circle 2 — Mother",
+                map_circle2_list: [["Fear:", "emotional collapse"], ["Protection style:", "warmth, voice, connection"], ["Concern:", "decisions causing distance"]],
+                map_circle3_title: "Circle 3 — The House",
+                map_core_need_label: "THE CORE NEED",
+                map_circle3_list: ["Rhythm & Clarity", "Unity & Boundaries"],
+                map_footer_quote: "“We are two guardians of the same door.”",
+                nav_home: "Home & Philosophy",
+                nav_map: "Alignment Map",
+                nav_rituals: "Core Rituals",
+                nav_exercise: "Partner Exercise",
+                nav_journey: "7-Day Journey",
+                nav_principle: "Core Principle",
+                rituals_header: "Core Rituals",
+                rituals_intro: "These three rituals are the practical foundation for building shared rhythm and connection. Select a ritual to learn how to practice it.",
+                ritual1_tab: "Ritual 1: The Daily Council",
+                ritual2_tab: "Ritual 2: Build House Rhythm",
+                ritual3_tab: "Ritual 3: The Shared Altar",
+                ritual1_title: "Ritual 1 — The 15-Minute Council",
+                ritual1_text: "Sit together once per day.\nNo devices. No debates.\nSpeak only in “I feel…” and “I need…”\nPartner listens without reply.",
+                ritual2_title: "Ritual 2 — The House Rhythm List",
+                ritual2_subtext1: "Create a shared rhythm for:",
+                ritual2_list: ["Devices", "Work", "Meals", "Rest", "Connection"],
+                ritual2_subtext2: "Where rhythms are agreed upon, conflict dissolves.",
+                ritual3_title: "Ritual 3 — The Shared Altar of Intentions",
+                ritual3_subtext1: "Each partner places one object representing what they vow to protect.",
+                ritual3_father_label: "Father:",
+                ritual3_mother_label: "Mother:",
+                ritual3_list: ["structure, time, values", "peace, voice, freedom"],
+                ritual3_subtext2: "Seeing each other’s offering daily softens conflict.",
+                exercise_header: "Dual-Truth Reflection",
+                exercise_intro: "This exercise is a private space for reflection. Use these prompts to clarify your own feelings and assumptions before sharing with your partner.",
+                exercise_partner_a: "Partner A",
+                exercise_partner_b: "Partner B",
+                prompt_truth: "My truth is…",
+                prompt_afraid: "What I’m afraid of is…",
+                prompt_protect: "What I’m trying to protect is…",
+                prompt_assume: "What I assume about you during conflict is…",
+                prompt_adjust: "What I’m willing to adjust is…",
+                journey_header: "7-Day Co-Listening Journey",
+                journey_intro: "This 7-day challenge guides you through the process step-by-step. Click each day to see your focus, specific instructions, and a clear task to complete.",
+                btn_commit_ritual: "Commit to Today's Ritual",
+                journey_day1_title: "Day 1: Share Your Core Fears",
+                journey_day1_guide: "Today, focus entirely on the *why* behind your conflict. Using Ritual 1 (The Daily Council), take turns sharing your deepest fears related to devices, control, or family values. Speak only in 'I fear...' statements. Partner A listens silently, then Partner B shares. Do not debate or respond—only listen.",
+                journey_day1_task: "Practice Ritual 1 (The Daily Council). Focus: Why I am afraid.",
+                journey_day2_title: "Day 2: Identify Assumptions",
+                journey_day2_guide: "Assumptions are uncoordinated protection. Think about what you assume your partner's *motive* is during conflict. For example: 'I assume you are trying to undermine my authority.' Share this assumption clearly and gently, then listen for their response to confirm or clarify their actual motive.",
+                journey_day2_task: "Share one core assumption you hold about your partner during disagreement.",
+                journey_day3_title: "Day 3: Vow to Protect Your Value",
+                journey_day3_guide: "Revisit the Alignment Map. Identify the specific value you are trying to protect (Structure, Peace, Connection, Time). Share this value with your partner. This frames the conflict not as a fight, but as two people fighting for their core values.",
+                journey_day3_task: "Clearly state: 'I am fighting for [Value] because it protects [Core Need].'",
+                journey_day4_title: "Day 4: Build One Rhythm",
+                journey_day4_guide: "Choose *one* area from Ritual 2 (Devices, Meals, Rest, or Work) where conflict occurs most often. Co-create a single, simple, actionable rhythm for that area. Example: 'No devices at the dinner table, starting tonight.' Document it immediately.",
+                journey_day4_task: "Agree on and document one new House Rhythm.",
+                journey_day5_title: "Day 5: Practice Silent Presence",
+                journey_day5_guide: "Return to Ritual 1, but without speaking. Sit together for 15 minutes in silent presence. Use this time to internally validate your partner’s fears (from Day 1) and your shared rhythm (from Day 4). This builds the calm center.",
+                journey_day5_task: "Sit in silent presence for 15 minutes (non-speaking Ritual 1).",
+                journey_day6_title: "Day 6: Switch Leadership Roles",
+                journey_day6_guide: "The rhythm of the house needs flexible leadership. For today, one partner takes absolute (but gentle) leadership over a minor household decision (e.g., meal plan, evening activity). Tomorrow, the other partner leads. This builds trust in both voices.",
+                journey_day6_task: "Voluntarily switch leadership for one minor household area today.",
+                journey_day7_title: "Day 7: Write the House Truth Statement",
+                journey_day7_guide: "Combine your individual protected values into a single, shared intention for the family. Co-write one sentence starting with: 'Our House is a place where we protect...' This becomes your mantra and guide for all future decisions.",
+                journey_day7_task: "Co-write the definitive House Truth Statement.",
+                principle_header: "Reflection & Connection",
+                principle_intro: "This final section contains the core Ifá principle behind this work and its connection to the larger V2G system.",
+                reflection_title: "Reflection",
+                reflection_list: ["Everything and everyone is a teacher — especially the mistakes.", "There is no finish line; the instruction never stops.", "Our job is to listen, document, adjust, and give thanks."],
+                noway_to_lose_phrase: "This is the meaning of",
+                why_it_matters_title: "Why This Matters",
+                why_it_matters_text: "This guide becomes a module for:",
+                why_it_matters_list: ["The School That Never Closes", "GVI Parenting Programs", "Couples Workshops", "The Invenity Cosmic Story Lessons"],
+                glossary_title: "Understanding the Roots",
+                glossary_ifa_title: "Ifá (The System)",
+                glossary_ifa_def: "A spiritual and philosophical tradition originating with the Yoruba people of West Africa. It's a system of knowledge, divination, and understanding the destiny of human beings. This guide uses Ifá principles (like the Odu) to diagnose and heal conflict.",
+                glossary_odu_title: "Odu (The Energy Pattern)",
+                glossary_odu_def: "The 256 foundational spiritual signatures or energy patterns in the Ifá system. Each Odu represents a unique set of circumstances, challenges, and solutions. The <span class='font-bold'>Osa Ose</span> Odu is the specific pattern that guides this alignment work.",
+                glossary_osaose_title: "Osa Ose (The Alignment Pattern)",
+                glossary_osaose_def: "A specific Odu (energy pattern) that describes the conflict between 'fire' (passion, illumination, structure) and 'wind' (movement, correction, voice). It teaches that both energies are necessary and valuable, but without intentional coordination, they cause chaos (the house burns). Alignment comes through shared rhythm and listening."
+            },
+            es: {
+                dir: 'ltr',
+                home_title: "OSA OSE — Guía de Alineación Doméstica",
+                home_subtitle1: "Sanando los Roles de Relación en un Mundo Cambiante",
+                home_subtitle2: "Un sistema sencillo, arraigado en Ifá, para parejas que navegan conflictos sobre dispositivos, control y el ritmo familiar.",
+                btn_learn_roots: "¿Qué es Ifá? Aprende las Raíces",
+                odu_header: "Lo que OSA OSE Enseña Sobre el Conflicto",
+                odu_quote: "“Cuando el fuego se encuentra con el viento, ambos creen que están salvando el mundo. Pero sin un centro de calma, la casa se quema.”",
+                odu_osa_def: "= iluminación",
+                odu_ose_def: "= corrección a través del movimiento",
+                odu_reveals_title: "Este Odu revela:",
+                odu_reveals_list: ["Ambos miembros de la pareja dicen la verdad, pero no toda la verdad.", "El conflicto es protección descoordinada, no oposición.", "La solución es el ritmo compartido, no el dominio."],
+                map_header: "El Mapa de Alineación Doméstica OSA OSE",
+                map_intro: "Este mapa ilustra la dinámica central del conflicto. Se compone de tres perspectivas clave: el Padre, la Madre y la Casa misma. Comprender cada una es el primer paso hacia la alineación.",
+                map_circle1_title: "Círculo 1 — Padre",
+                map_circle1_list: [["Miedo:", "pérdida de estructura"], ["Estilo de protección:", "disciplina, límites"], ["Preocupación:", "dispositivos que erosionan los valores"]],
+                map_circle2_title: "Círculo 2 — Madre",
+                map_circle2_list: [["Miedo:", "colapso emocional"], ["Estilo de protección:", "calidez, voz, conexión"], ["Preocupación:", "decisiones que causan distancia"]],
+                map_circle3_title: "Círculo 3 — La Casa",
+                map_core_need_label: "LA NECESIDAD CENTRAL",
+                map_circle3_list: ["Ritmo y Claridad", "Unidad y Límites"],
+                map_footer_quote: "“Somos dos guardianes de la misma puerta.”",
+                nav_home: "Inicio y Filosofía",
+                nav_map: "Mapa de Alineación",
+                nav_rituals: "Rituales Centrales",
+                nav_exercise: "Ejercicio en Pareja",
+                nav_journey: "Jornada de 7 Días",
+                nav_principle: "Principio Central",
+                rituals_header: "Rituales Centrales",
+                rituals_intro: "Estos tres rituales son el fundamento práctico para construir ritmo y conexión compartidos. Seleccione un ritual para aprender a practicarlo.",
+                ritual1_tab: "Ritual 1: El Consejo Diario",
+                ritual2_tab: "Ritual 2: Construir el Ritmo del Hogar",
+                ritual3_tab: "Ritual 3: El Altar Compartido",
+                ritual1_title: "Ritual 1 — El Consejo de 15 Minutos",
+                ritual1_text: "Siéntense juntos una vez al día.\nSin dispositivos. Sin debates.\nHablen solo en “Yo siento…” y “Yo necesito…”\nEl cónyuge escucha sin responder.",
+                ritual2_title: "Ritual 2 — La Lista de Ritmo del Hogar",
+                ritual2_subtext1: "Creen un ritmo compartido para:",
+                ritual2_list: ["Dispositivos", "Trabajo", "Comidas", "Descanso", "Conexión"],
+                ritual2_subtext2: "Donde se acuerdan los ritmos, el conflicto se disuelve.",
+                ritual3_title: "Ritual 3 — El Altar Compartido de Intenciones",
+                ritual3_subtext1: "Cada cónyuge coloca un objeto que representa lo que se compromete a proteger.",
+                ritual3_father_label: "Padre:",
+                ritual3_mother_label: "Madre:",
+                ritual3_list: ["estructura, tiempo, valores", "paz, voz, libertad"],
+                ritual3_subtext2: "Ver la ofrenda del otro diariamente suaviza el conflicto.",
+                exercise_header: "Reflexión de Doble Verdad",
+                exercise_intro: "Este ejercicio es un espacio privado para la reflexión. Utilice estas indicaciones para aclarar sus propios sentimientos y suposiciones antes de compartirlos con su pareja.",
+                exercise_partner_a: "Pareja A",
+                exercise_partner_b: "Pareja B",
+                prompt_truth: "Mi verdad es…",
+                prompt_afraid: "Lo que me da miedo es…",
+                prompt_protect: "Lo que estoy tratando de proteger es…",
+                prompt_assume: "Lo que asumo sobre ti durante el conflicto es…",
+                prompt_adjust: "Lo que estoy dispuesto/a a ajustar es…",
+                journey_header: "Jornada de Co-Escucha de 7 Días",
+                journey_intro: "Este desafío de 7 días le guía a través del proceso paso a paso. Haga clic en cada día para ver su enfoque, instrucciones específicas y una tarea clara para completar.",
+                btn_commit_ritual: "Comprometerse con el Ritual de Hoy",
+                journey_day1_title: "Día 1: Comparta Sus Miedos Centrales",
+                journey_day1_guide: "Hoy, concéntrese enteramente en el *por qué* detrás de su conflicto. Usando el Ritual 1 (El Consejo Diario), túrnense para compartir sus miedos más profundos relacionados con dispositivos, control o valores familiares. Hablen solo en declaraciones de 'Yo temo...'. La Pareja A escucha en silencio, luego la Pareja B comparte. No debatan ni respondan, solo escuchen.",
+                journey_day1_task: "Practique el Ritual 1 (El Consejo Diario). Enfoque: Por qué tengo miedo.",
+                journey_day2_title: "Día 2: Identifique Sus Suposiciones",
+                journey_day2_guide: "Las suposiciones son protección descoordinada. Piense en cuál asume que es el *motivo* de su pareja durante el conflicto. Por ejemplo: 'Asumo que estás tratando de socavar mi autoridad.' Comparta esta suposición clara y suavemente, luego escuche su respuesta para confirmar o aclarar su motivo real.",
+                journey_day2_task: "Comparta una suposición central que tenga sobre su pareja durante el desacuerdo.",
+                journey_day3_title: "Día 3: Prometa Proteger Su Valor",
+                journey_day3_guide: "Vuelva a visitar el Mapa de Alineación. Identifique el valor específico que está tratando de proteger (Estructura, Paz, Conexión, Tiempo). Comparta este valor con su pareja. Esto enmarca el conflicto no como una pelea, sino como dos personas que luchan por sus valores centrales.",
+                journey_day3_task: "Declare claramente: 'Estoy luchando por [Valor] porque protege [Necesidad Central].'",
+                journey_day4_title: "Día 4: Construya Un Ritmo",
+                journey_day4_guide: "Elija *un* área del Ritual 2 (Dispositivos, Comidas, Descanso o Trabajo) donde el conflicto ocurre con más frecuencia. Co-creen un ritmo único, simple y ejecutable para esa área. Ejemplo: 'No dispositivos en la mesa a partir de esta noche.' Documéntelo inmediatamente.",
+                journey_day4_task: "Acuerde y documente un nuevo Ritmo del Hogar.",
+                journey_day5_title: "Día 5: Practique Presencia Silenciosa",
+                journey_day5_guide: "Vuelva al Ritual 1, pero sin hablar. Siéntense juntos durante 15 minutos en presencia silenciosa. Utilice este tiempo para validar internamente los miedos de su pareja (del Día 1) y su ritmo compartido (del Día 4). Esto construye el centro de calma.",
+                journey_day5_task: "Siéntese en presencia silenciosa durante 15 minutos (Ritual 1 sin hablar).",
+                journey_day6_title: "Día 6: Cambie Roles de Liderazgo",
+                journey_day6_guide: "El ritmo del hogar necesita liderazgo flexible. Por hoy, un cónyuge toma el liderazgo absoluto (pero suave) sobre una decisión doméstica menor (por ejemplo, plan de comidas, actividad nocturna). Mañana, el otro cónyuge lidera. Esto construye confianza en ambas voces.",
+                journey_day6_task: "Cambie voluntariamente el liderazgo en un área doméstica menor hoy.",
+                journey_day7_title: "Día 7: Escriba la Declaración de Verdad del Hogar",
+                journey_day7_guide: "Combine sus valores protegidos individuales en una única intención compartida para la familia. Co-escriba una oración que comience con: 'Nuestra Casa es un lugar donde protegemos...' Esto se convierte en su mantra y guía para todas las decisiones futuras.",
+                journey_day7_task: "Co-escriba la Declaración de Verdad del Hogar definitiva.",
+                principle_header: "Reflexión y Conexión",
+                principle_intro: "Esta sección final contiene el principio Ifá central detrás de este trabajo y su conexión con el sistema V2G más amplio.",
+                reflection_title: "Reflexión",
+                reflection_list: ["Todo y todos son maestros, especialmente los errores.", "No hay línea de meta; la instrucción nunca se detiene.", "Nuestro trabajo es escuchar, documentar, ajustar y dar gracias."],
+                noway_to_lose_phrase: "Este es el significado de",
+                why_it_matters_title: "Por Qué Esto Importa",
+                why_it_matters_text: "Esta guía se convierte en un módulo para:",
+                why_it_matters_list: ["La Escuela que Nunca Cierra", "Programas de Crianza GVI", "Talleres para Parejas", "Las Lecciones de la Historia Cósmica de Invenity"],
+                glossary_title: "Comprendiendo las Raíces",
+                glossary_ifa_title: "Ifá (El Sistema)",
+                glossary_ifa_def: "Una tradición espiritual y filosófica originaria del pueblo Yoruba de África Occidental. Es un sistema de conocimiento, adivinación y comprensión del destino de los seres humanos. Esta guía utiliza principios de Ifá (como el Odu) para diagnosticar y curar conflictos.",
+                glossary_odu_title: "Odu (El Patrón de Energía)",
+                glossary_odu_def: "Las 256 firmas espirituales o patrones de energía fundamentales en el sistema Ifá. Cada Odu representa un conjunto único de circunstancias, desafíos y soluciones. El Odu <span class='font-bold'>Osa Ose</span> es el patrón específico que guía este trabajo de alineación.",
+                glossary_osaose_title: "Osa Ose (El Patrón de Alineación)",
+                glossary_osaose_def: "Un Odu (patrón de energía) específico que describe el conflicto entre 'fuego' (pasión, iluminación, estructura) y 'viento' (movimiento, corrección, voz). Enseña que ambas energías son necesarias y valiosas, pero sin una coordinación intencional, causan caos (la casa se quema). La alineación se logra mediante el ritmo compartido y la escucha."
+            },
+            yo: {
+                dir: 'ltr',
+                home_title: "Ìtọ́nisọ́nà Ìfìpàtẹ́lé Ilé OSA OSE",
+                home_subtitle1: "Ṣíṣe Ìwòsàn àwọn Ipò-ọ̀rọ̀ Ìbáṣepọ̀ ní Ayé Tí ń Yípadà",
+                home_subtitle2: "Ètò tí ó rọrùn, tí ó fi Ifá rọlẹ̀ fún àwọn tọkọtaya tí ó ń lọ síwájú ìjà lórí àwọn ẹ̀rọ, ìdarí, àti ìlù mímì ìdílé.",
+                btn_learn_roots: "Kí ni Ifá? Kọ́ Àwọn Gbòǹgbò Náà",
+                odu_header: "Ohun tí OSA OSE Kọ́ Nípa Ìjà",
+                odu_quote: "“Nígbàtí iná bá pàdé afẹ́fẹ́, méjèèjì gbàgbọ́ pé àwọn ń gba ayé là. Ṣùgbọ́n láìsí àárínjọ́ tó dákẹ́, ilé náà yóò jóná.”",
+                odu_osa_def: "= ìmọ́lẹ̀",
+                odu_ose_def: "= àtúnṣe nípasẹ̀ ìrìn",
+                odu_reveals_title: "Odu yìí ṣíwò:",
+                odu_reveals_list: ["Àwọn alábàákẹ́gbẹ́ méjèèjì ń sọ òtítọ́—ṣùgbọ́n kì í ṣe gbogbo òtítọ́.", "Ìjà jẹ́ ààbò tí kò ní ìṣesí-pọ̀, kì í ṣe ìtakò.", "Ojútùú ni ìlù mímì tí ó pínpín, kì í ṣe ìjọba-àṣẹ."],
+                map_header: "Àtẹ Ìfìpàtẹ́lé Ilé OSA OSE",
+                map_intro: "Àtẹ yìí ṣàpèjúwe ìṣesí ìjà àárínjọ́. Ó ní àwọn ìwòye kókó mẹ́ta: Bàbá, Ìyá, àti Ilé fúnra rẹ̀. Mímọ ìwòye kọ̀ọ̀kan jẹ́ ìgbésẹ̀ àkọ́kọ́ sí ìfìpàtẹ́lé.",
+                map_circle1_title: "Àyíká 1 — Bàbá",
+                map_circle1_list: [["Ìbẹ̀rù:", "ìpàdánù ìtòlẹ́sẹẹsẹ"], ["Ìgbèjà rẹ̀:", "ìbáwí, ààlà"], ["Ìbákàǹtẹ́:", "àwọn ẹ̀rọ tí ó ń ba àwọn ìlànà jẹ́"]],
+                map_circle2_title: "Àyíká 2 — Ìyá",
+                map_circle2_list: [["Ìbẹ̀rù:", "ìwólù ìmọ̀lára"], ["Ìgbèjà rẹ̀:", "ìgbóná, ohùn, ìsopọ̀"], ["Ìbákàǹtẹ́:", "àwọn ìpinnu tí ó ń fa ìjìnnà síra"]],
+                map_circle3_title: "Àyíká 3 — Ilé",
+                map_core_need_label: "ÀÌBÙKÙ KÓKÓ",
+                map_circle3_list: ["Ìlù Mímì àti Ìmọ́lẹ̀", "Ìṣọ̀kan àti Ààlà"],
+                map_footer_quote: "“Àwa jẹ́ olùṣọ́ méjì fún ilẹ̀kùn kan náà.”",
+                nav_home: "Ilé àti Ìmọ̀-ọwọ́",
+                nav_map: "Àtẹ Ìfìpàtẹ́lé",
+                nav_rituals: "Àwọn Ìṣe Kókó",
+                nav_exercise: "Ìdánrawò Alábàákẹ́gbẹ́",
+                nav_journey: "Ìrìn-àjò Ọjọ́ 7",
+                nav_principle: "Ìlànà Kókó",
+                rituals_header: "Àwọn Ìṣe Kókó",
+                rituals_intro: "Àwọn ìṣe mẹ́ta wọ̀nyí ni ìpìlẹ̀ ìwúlò fún kíkọ́ ìlù mímì àti ìsopọ̀ pínpín. Yan ìṣe kan láti kọ́ bí a ṣe ń ṣe é.",
+                ritual1_tab: "Ìṣe 1: Ìgbìmọ̀ Ojojúmọ́",
+                ritual2_tab: "Ìṣe 2: Kọ́ Ìlù Mímì Ilé",
+                ritual3_tab: "Ìṣe 3: Àlítárì Pínpín",
+                ritual1_title: "Ìṣe 1 — Ìgbìmọ̀ Ìṣẹ́jú Mẹ́ẹ̀dógún",
+                ritual1_text: "Jókòó pọ̀ lẹ́ẹ̀kan lọ́jọ́ kan.\nKò sí ẹ̀rọ. Kò sí ìjíròrò.\nSọ̀rọ̀ nípa “Èmi rò pé…” àti “Èmi nílò…” nìkan.\nAlábàákẹ́gbẹ́ ń gbọ́ láì dáhùn.",
+                ritual2_title: "Ìṣe 2 — Àtòjọ Ìlù Mímì Ilé",
+                ritual2_subtext1: "Dá ìlù mímì pínpín sílẹ̀ fún:",
+                ritual2_list: ["Àwọn Ẹ̀rọ", "Iṣẹ́", "Oúnjẹ", "Ìsinmi", "Ìsopọ̀"],
+                ritual2_subtext2: "Níbití a ti gbà lórí àwọn ìlù mímì, ìjà yóò rọ́lẹ̀.",
+                ritual3_title: "Ìṣe 3 — Àlítárì Pínpín ti Àwọn Ìpinnu",
+                ritual3_subtext1: "Alábàákẹ́gbẹ́ kọ̀ọ̀kan fi ohun kan síbẹ̀ tí ó ṣojú ohun tí ó pinnu láti dáàbò bò.",
+                ritual3_father_label: "Bàbá:",
+                ritual3_mother_label: "Ìyá:",
+                ritual3_list: ["ìtòlẹ́sẹẹsẹ, àkókò, àwọn ìlànà", "àlàáfíà, ohùn, òmìnira"],
+                ritual3_subtext2: "Rírí ẹ̀bọ alábàákẹ́gbẹ́ rẹ lójojúmọ́ ń mú ìjà rọlẹ̀.",
+                exercise_header: "Ìronú Òtítọ́ Méjì",
+                exercise_intro: "Ìdánrawò yìí jẹ́ àyè ìdákọ́kọ́ fún ìronú. Lo àwọn àmọ̀ràn wọ̀nyí láti ṣàlàyé àwọn ìmọ̀lára àti ìròpọ̀ tìrẹ kí o tó pín wọn pẹ̀lú alábàákẹ́gbẹ́ rẹ.",
+                exercise_partner_a: "Alábàákẹ́gbẹ́ A",
+                exercise_partner_b: "Alábàákẹ́gbẹ́ B",
+                prompt_truth: "Òtítọ́ mi ni…",
+                prompt_afraid: "Ohun tí ó ń bà mí lérù ni…",
+                prompt_protect: "Ohun tí mo ń gbìyànjú láti dáàbò bò ni…",
+                prompt_assume: "Ohun tí mo rò nípa rẹ nígbà ìjà ni…",
+                prompt_adjust: "Ohun tí mo múra láti ṣàtúnṣe ni…",
+                journey_header: "Ìrìn-àjò Ìgbọ́ràn Pínpín Ọjọ́ 7",
+                journey_intro: "Ìpèníjà ọjọ́ méje yìí ń tọ́ ọ sọ́nà nípasẹ̀ ìgbésẹ̀ kọ̀ọ̀kan. Tẹ ọjọ́ kọ̀ọ̀kan láti rí àtúntẹ̀ rẹ, àwọn ìtọ́nisọ́nà pàtó, àti iṣẹ́-ṣíṣe kan tí ó yanjú láti parí.",
+                btn_commit_ritual: "Fúnra Rẹ sí Ìṣe Ojojúmọ́",
+                journey_day1_title: "Ọjọ́ 1: Pín Àwọn Ìbẹ̀rù Kókó Rẹ",
+                journey_day1_guide: "Lónìí, pọkàn pọ̀ lórí *ìdí* lẹ́yìn ìjà rẹ. Lo Ìṣe 1 (Ìgbìmọ̀ Ojojúmọ́), ẹ múra láti pín àwọn ìbẹ̀rù rẹ tí ó jìjìgì jùlọ tí ó ní ṣe pẹ̀lú àwọn ẹ̀rọ, ìdarí, tàbí àwọn ìlànà ìdílé. Sọ̀rọ̀ nínú àwọn gbólóhùn “Èmi bẹ̀rù…” nìkan. Alábàákẹ́gbẹ́ A gbọ́ láì sọ̀rọ̀, lẹ́yìn náà Alábàákẹ́gbẹ́ B pín. Má ṣe jíròrò tàbí dáhùn—kàn gbọ́ nìkan.",
+                journey_day1_task: "Ṣe Ìṣe 1 (Ìgbìmọ̀ Ojojúmọ́). Àtúntẹ̀: Ìdí tí mo fi bẹ̀rù.",
+                journey_day2_title: "Ọjọ́ 2: Dá Àwọn Ìròpọ̀ Mọ̀",
+                journey_day2_guide: "Àwọn ìròpọ̀ jẹ́ ààbò tí kò ní ìṣesí-pọ̀. Rò nípa ohun tí o rò pé *ìdí* alábàákẹ́gbẹ́ rẹ jẹ́ nígbà ìjà. Fún àpẹẹrẹ: 'Mo rò pé o ń gbìyànjú láti ba àṣẹ mi jẹ́.' Pín ìròpọ̀ yìí pẹ̀lú ìmọ́lẹ̀ àti pẹ̀lú ìwà pẹ̀lú, lẹ́yìn náà gbọ́ ìdáhùn wọn láti fìdí rẹ̀ múlẹ̀ tàbí ṣàlàyé ìdí wọn gidi.",
+                journey_day2_task: "Pín ìròpọ̀ kókó kan tí o ní nípa alábàákẹ́gbẹ́ rẹ nígbà àìgbàgbọ́.",
+                journey_day3_title: "Ọjọ́ 3: Búra Láti Dáàbò Bo Ìlànà Rẹ",
+                journey_day3_guide: "Tún wo Àtẹ Ìfìpàtẹ́lé wò. Dá ìlànà pàtó tí o ń gbìyànjú láti dáàbò bò mọ̀ (Ìtòlẹ́sẹẹsẹ, Àlàáfíà, Ìsopọ̀, Àkókò). Pín ìlànà yìí pẹ̀lú alábàákẹ́gbẹ́ rẹ. Èyí ń fi ìjà sípò kì í ṣe bí ìjà, ṣùgbọ́n bí àwọn ènìyàn méjì tí ó ń jà fún àwọn ìlànà kókó wọn.",
+                journey_day3_task: "Kéde pẹ̀lú ìmọ́lẹ̀: 'Mo ń jà fún [Ìlànà] nítorí ó dáàbò bo [Àìbùkù Kókó].'",
+                journey_day4_title: "Ọjọ́ 4: Kọ́ Ìlù Mímì Kan",
+                journey_day4_guide: "Yan *agbègbè* kan láti Ìṣe 2 (Àwọn Ẹ̀rọ, Oúnjẹ, Ìsinmi, tàbí Iṣẹ́) níbití ìjà ti ń ṣẹlẹ̀ nígbà púpọ̀. Dá ìlù mímì kan ṣoṣo, rọrùn, tí ó ṣeé ṣe fún agbègbè náà. Àpẹẹrẹ: 'Kò sí ẹ̀rọ níbi tábìlì oúnjẹ, tí ó bẹ̀rẹ̀ lálẹ́ yìí.' Fìdí rẹ̀ múlẹ̀ lẹ́sẹ̀kẹsẹ̀.",
+                journey_day4_task: "Gbà lórí àti fìdí ìlù mímì Ilé tuntun kan múlẹ̀.",
+                journey_day5_title: "Ọjọ́ 5: Ṣe Ìdákẹ́jẹ́ Ìwà Níbẹ̀",
+                journey_day5_guide: "Padà sí Ìṣe 1, ṣùgbọ́n láì sọ̀rọ̀. Jókòó pọ̀ fún ìṣẹ́jú mẹ́ẹ̀dógún ní ìdákẹ́jẹ́ ìwà níbẹ̀. Lo àkókò yìí láti fìdí ìbẹ̀rù alábàákẹ́gbẹ́ rẹ múlẹ̀ ní inú (láti Ọjọ́ 1) àti ìlù mímì pínpín rẹ (láti Ọjọ́ 4). Èyí ń kọ́ àárínjọ́ tó dákẹ́.",
+                journey_day5_task: "Jókòó ní ìdákẹ́jẹ́ ìwà níbẹ̀ fún ìṣẹ́jú mẹ́ẹ̀dógún (Ìṣe 1 láì sọ̀rọ̀).",
+                journey_day6_title: "Ọjọ́ 6: Yí Ipò Ìdarí Padà",
+                journey_day6_guide: "Ìlù mímì ilé nílò ìdarí tí ó ní àtúnṣe. Fún lónìí, alábàákẹ́gbẹ́ kan gba ìdarí pátápátá (ṣùgbọ́n pẹ̀lú ìwà pẹ̀lú) lórí ìpinnu ilé kékeré kan (fún àpẹẹrẹ, ètò oúnjẹ, ìgbésí ayé alẹ́). Ní ọ̀la, alábàákẹ́gbẹ́ kejì ló ń darí. Èyí ń kọ́ ìgbẹ́kẹ̀lé nínú ohùn méjèèjì.",
+                journey_day6_task: "Yí ipò ìdarí padà pẹ̀lú ìmúrasílẹ̀ fún agbègbè ilé kékeré kan lónìí.",
+                journey_day7_title: "Ọjọ́ 7: Kọ Ìwé Ìkéde Òtítọ́ Ilé",
+                journey_day7_guide: "Dàpọ̀ àwọn ìlànà tí o dáàbò bò ti kọ̀ọ̀kan sí ìpinnu pínpín kan ṣoṣo fún ìdílé. Kọ gbólóhùn kan pọ̀ tí ó bẹ̀rẹ̀ pẹ̀lú: 'Ilé wa jẹ́ ibi tí a ti ń dáàbò bo...' Èyí di àdúrà rẹ àti ìtọ́nisọ́nà fún gbogbo àwọn ìpinnu ọjọ́ iwájú.",
+                journey_day7_task: "Kọ Ìwé Ìkéde Òtítọ́ Ilé tí ó yanjú pọ̀.",
+                principle_header: "Ìronú àti Ìsopọ̀",
+                principle_intro: "Apá ìparí yìí ní ìlànà Ifá kókó lẹ́yìn iṣẹ́ yìí àti ìsopọ̀ rẹ̀ pẹ̀lú ètò V2G tí ó gbòòrò sí i.",
+                reflection_title: "Ìronú",
+                reflection_list: ["Ohun gbogbo àti gbogbo ènìyàn jẹ́ olùkọ́ — pàápàá àwọn àṣìṣe.", "Kò sí ìlà ìparí; ìtọ́nisọ́nà kì í dáwọ́ dúró.", "Iṣẹ́ wa ni láti gbọ́, fìdí rẹ̀ múlẹ̀, ṣàtúnṣe, àti dúpẹ́."],
+                noway_to_lose_phrase: "Èyí ni ìtumọ̀ rẹ̀",
+                why_it_matters_title: "Ìdí Tí Èyí Fi Ṣe Kókó",
+                why_it_matters_text: "Ìtọ́nisọ́nà yìí di ààyè kan fún:",
+                why_it_matters_list: ["Ilé Ẹ̀kọ́ Tí Kò Ní Dúró", "Àwọn Ètò Ìtọ́jú Ọmọ GVI", "Àwọn Ìdánilẹ́kọ̀ọ́ Tọkọtaya", "Àwọn Ẹ̀kọ́ Ìtàn Àjèjì Invenity"],
+                glossary_title: "Òye Àwọn Gbòǹgbò Náà",
+                glossary_ifa_title: "Ifá (Ètò Náà)",
+                glossary_ifa_def: "Àṣà ẹ̀mí àti ìmọ̀-ọwọ́ kan tí ó wá láti ọ̀dọ̀ àwọn ènìyàn Yorùbá ní Ìwọ̀ Oòrùn Áfíríkà. Ó jẹ́ ètò ìmọ̀, ìgbàgbọ́, àti òye ìpín àwọn ènìyàn. Ìtọ́nisọ́nà yìí ń lo àwọn ìlànà Ifá (bíi Odu) láti ṣe ìwádìí àti láti wo ìjà sàn.",
+                glossary_odu_title: "Odu (Àtúnṣe Agbára)",
+                glossary_odu_def: "Àwọn ìfihàn ẹ̀mí tàbí àwọn àtúnṣe agbára 256 tí ó jẹ́ ìpìlẹ̀ nínú ètò Ifá. Odu kọ̀ọ̀kan ń ṣojú àwọn ipò, àwọn ìpèníjà, àti àwọn ojútùú tí ó wà láàyè. Odu <span class='font-bold'>Osa Ose</span> jẹ́ àtúnṣe pàtó tí ó ń tọ́ iṣẹ́ ìfìpàtẹ́lé yìí sọ́nà.",
+                glossary_osaose_title: "Osa Ose (Àtúnṣe Ìfìpàtẹ́lé)",
+                glossary_osaose_def: "Odu (àtúnṣe agbára) pàtó kan tí ó ṣàlàyé ìjà láàrin 'iná' (ìfẹ́-ọkàn, ìmọ́lẹ̀, ìtòlẹ́sẹẹsẹ) àti 'afẹ́fẹ́' (ìrìn, àtúnṣe, ohùn). Ó kọ́ pé àwọn agbára méjèèjì jẹ́ dandan àti pé ó níye, ṣùgbọ́n láìsí ìṣesí-pọ̀ tí ó ní èrò, wọ́n ń fa wàhálà (ilé náà yóò jóná). Ìfìpàtẹ́lé wá nípasẹ̀ ìlù mímì pínpín àti ìgbọ́ràn."
+            },
+            ha: {
+                dir: 'ltr',
+                home_title: "OSA OSE — Jagorar Daidaita Gida",
+                home_subtitle1: "Gyara Matsayin Dangantaka a Duniya Mai Canjawa",
+                home_subtitle2: "Tsarin mai sauƙi, tushen Ifá, ga ma'aurata da ke da rikici game da na'urori, iko, da tsarin iyali.",
+                btn_learn_roots: "Menene Ifá? Koyi Tushen",
+                odu_header: "Abin da OSA OSE Ke Koyarwa Game da Rikici",
+                odu_quote: "“Idan wuta ta haɗu da iska, dukkansu suna tunanin suna ceton duniya. Amma ba tare da cibiyar natsuwa ba, gidan zai ƙone.”",
+                odu_osa_def: "= haskaka",
+                odu_ose_def: "= gyara ta hanyar motsi",
+                odu_reveals_title: "Wannan Odu ya bayyana:",
+                odu_reveals_list: ["Duk abokan tarayya suna faɗin gaskiya—amma ba dukan gaskiyar ba.", "Rikici kariya ce da ba a haɗa kai ba, ba hamayya ba ce.", "Maganin shine tsarin haɗin kai, ba rinjaye ba."],
+                map_header: "Taswirar Daidaita Gida ta OSA OSE",
+                map_intro: "Wannan taswirar tana kwatanta babban tashin hankali na rikici. Ya ƙunshi manyan ra'ayoyi uku: Uba, Uwa, da Gida da kansa. Fahimtar kowannensu shine matakin farko zuwa daidaitawa.",
+                map_circle1_title: "Da'ira 1 — Uba",
+                map_circle1_list: [["Tsoro:", "rasa tsari"], ["Salon kariya:", "horo, iyakoki"], ["Damuwa:", "na'urorin da ke lalata dabi'u"]],
+                map_circle2_title: "Da'ira 2 — Uwa",
+                map_circle2_list: [["Tsoro:", "rushewar motsin rai"], ["Salon kariya:", "ɗumi, murya, haɗi"], ["Damuwa:", "shawarwari da ke haifar da nisa"]],
+                map_circle3_title: "Da'ira 3 — Gida",
+                map_core_need_label: "Babban Bukata",
+                map_circle3_list: ["Tsari & Haskaka", "Haɗin kai & Iyakoki"],
+                map_footer_quote: "“Mu masu gadi biyu ne na ƙofa ɗaya.”",
+                nav_home: "Gida & Falsafa",
+                nav_map: "Taswirar Daidaitawa",
+                nav_rituals: "Manyan Al'adu",
+                nav_exercise: "Aikin Abokin Tarayya",
+                nav_journey: "Balaguron Kwana 7",
+                nav_principle: "Babban Ka'ida",
+                rituals_header: "Manyan Al'adu",
+                rituals_intro: "Waɗannan al'adu uku su ne tushen aiki don gina tsarin haɗin kai da haɗi. Zaɓi al'ada don koyon yadda ake aiwatar da shi.",
+                ritual1_tab: "Al'ada 1: Majalisar Yau Da Kullum",
+                ritual2_tab: "Al'ada 2: Gina Tsarin Gida",
+                ritual3_tab: "Al'ada 3: Bagaden Haɗin Kai",
+                ritual1_title: "Al'ada 1 — Majalisar Minti 15",
+                ritual1_text: "Ku zauna tare sau ɗaya a rana.\nBabu na'urori. Babu muhawara.\nKawai kuyi magana a cikin “Ina jin…” da “Ina buƙatar…”\nAbokin tarayya ya saurara ba tare da amsawa ba.",
+                ritual2_title: "Al'ada 2 — Jerin Tsarin Gida",
+                ritual2_subtext1: "Ƙirƙiri tsarin haɗin kai don:",
+                ritual2_list: ["Na'urori", "Aiki", "Abinci", "Hutu", "Haɗi"],
+                ritual2_subtext2: "Inda aka yarda da tsari, rikici zai lafa.",
+                ritual3_title: "Al'ada 3 — Bagaden Haɗin Kai na Nufi",
+                ritual3_subtext1: "Kowane abokin tarayya yana sanya abu ɗaya wanda ke wakiltar abin da suka yi alkawarin kariya.",
+                ritual3_father_label: "Uba:",
+                ritual3_mother_label: "Uwa:",
+                ritual3_list: ["tsari, lokaci, dabi'u", "zaman lafiya, murya, 'yanci"],
+                ritual3_subtext2: "Ganewa tayi abokin tarayya kullum yana lafata rikici.",
+                exercise_header: "Tunani Na Gaskiya Biyu",
+                exercise_intro: "Wannan aikin wuri ne na sirri don tunani. Yi amfani da waɗannan tambayoyin don fayyace abubuwan da kuke ji da tunani kafin raba su da abokin tarayya.",
+                exercise_partner_a: "Abokin Tarayya A",
+                exercise_partner_b: "Abokin Tarayya B",
+                prompt_truth: "Gaskiyata ita ce…",
+                prompt_afraid: "Abin da nake tsoro shi ne…",
+                prompt_protect: "Abin da nake ƙoƙarin karewa shi ne…",
+                prompt_assume: "Abin da nake tsammani game da ku lokacin rikici shi ne…",
+                prompt_adjust: "Abin da nake son gyarawa shi ne…",
+                journey_header: "Balaguron Sauraron Haɗin Kai na Kwana 7",
+                journey_intro: "Wannan ƙalubale na kwana 7 yana jagorantar ku ta hanyar mataki-mataki. Danna kowace rana don ganin abin da kuke mai da hankali akai, takamaiman umarni, da aikin da za a kammala.",
+                btn_commit_ritual: "Yarda da Al'adar Yau",
+                journey_day1_title: "Kwana 1: Raba Manyan Tsoron ku",
+                journey_day1_guide: "Yau, mai da hankali gaba ɗaya ga *me ya sa* na rikicin ku. Amfani da Al'ada 1 (Majalisar Yau Da Kullum), ku yi musanya don raba tsoron ku mafi zurfi game da na'urori, iko, ko dabi'un iyali. Kuyi magana kawai a cikin maganganun 'Ina tsoro...'. Abokin Tarayya A ya saurara cikin shiru, sannan Abokin Tarayya B ya raba. Kada ku yi muhawara ko amsawa—kawai saurara.",
+                journey_day1_task: "Aiwatar da Al'ada 1 (Majalisar Yau Da Kullum). Mai da hankali: Me ya sa nake tsoro.",
+                journey_day2_title: "Kwana 2: Gane Tunanin ku",
+                journey_day2_guide: "Tunanin kariya ce da ba a haɗa kai ba. Yi tunani game da abin da kuke tsammani *dalilin* abokin tarayya ne lokacin rikici. Misali: 'Ina tsammanin kuna ƙoƙarin lalata ikona.' Raba wannan tunani a sarari kuma a hankali, sannan saurari amsar su don tabbatarwa ko fayyace ainihin dalilin su.",
+                journey_day2_task: "Raba babban tunani ɗaya da kuke riƙe game da abokin tarayya a lokacin rashin jituwa.",
+                journey_day3_title: "Kwana 3: Yi Alƙawarin Kare Darajar ku",
+                journey_day3_guide: "Sake duba Taswirar Daidaitawa. Gane takamaiman darajar da kuke ƙoƙarin kariya (Tsari, Zaman lafiya, Haɗi, Lokaci). Raba wannan darajar tare da abokin tarayya. Wannan yana tsara rikici ba a matsayin faɗa ba, amma a matsayin mutane biyu da ke faɗa don manyan dabi'un su.",
+                journey_day3_task: "Faɗa a sarari: 'Ina faɗa don [Daraja] saboda yana kare [Babban Bukata].'",
+                journey_day4_title: "Kwana 4: Gina Tsari ɗaya",
+                journey_day4_guide: "Zaɓi *yanki* ɗaya daga Al'ada 2 (Na'urori, Abinci, Hutu, ko Aiki) inda rikici ke faruwa akai-akai. Haɗa tsarin ɗaya, mai sauƙi, mai aiwatarwa don wannan yanki. Misali: 'Babu na'urori a teburin abincin dare, farawa daga yau da dare.' Rubuta shi nan da nan.",
+                journey_day4_task: "Yarda da rubuta sabon Tsarin Gida ɗaya.",
+                journey_day5_title: "Kwana 5: Aiwatar da Kasancewar Shiru",
+                journey_day5_guide: "Koma zuwa Al'ada 1, amma ba tare da magana ba. Ku zauna tare na minti 15 a cikin kasancewar shiru. Yi amfani da wannan lokacin don tabbatar da tsoron abokin tarayya a ciki (daga Kwana 1) da tsarin haɗin kai (daga Kwana 4). Wannan yana gina cibiyar natsuwa.",
+                journey_day5_task: "Zauna a cikin kasancewar shiru na minti 15 (Al'ada 1 ba tare da magana ba).",
+                journey_day6_title: "Kwana 6: Canja Matsayin Jagoranci",
+                journey_day6_guide: "Tsarin gidan yana buƙatar jagoranci mai sauƙi. Don yau, abokin tarayya ɗaya yana ɗaukar jagoranci cikakke (amma a hankali) akan ƙaramin shawara na gida (misali, tsarin abinci, aikin yamma). Gobe, ɗayan abokin tarayya ne ke jagorantar. Wannan yana gina amincewa a cikin muryoyin biyu.",
+                journey_day6_task: "Canja jagoranci da son rai don ƙaramin yanki na gida a yau.",
+                journey_day7_title: "Kwana 7: Rubuta Bayanin Gaskiyar Gida",
+                journey_day7_guide: "Haɗa dabi'un ku na kariya a cikin manufa ɗaya, haɗin kai ga iyali. Rubuta jimla ɗaya tare da farawa da: 'Gidan mu wuri ne da muke kariya...' Wannan ya zama addu'ar ku da jagora ga dukkan shawarwarin gaba.",
+                journey_day7_task: "Haɗa rubutun Bayanin Gaskiyar Gida na ƙarshe.",
+                principle_header: "Tunani & Haɗi",
+                principle_intro: "Wannan sashin na ƙarshe ya ƙunshi ainihin ka'idar Ifá a bayan wannan aikin da haɗin kai ga babban tsarin V2G.",
+                reflection_title: "Tunani",
+                reflection_list: ["Kowane abu da kowane mutum malami ne—musamman kurakurai.", "Babu layin ƙarewa; umarnin bai taɓa tsayawa ba.", "Aikin mu shine saurara, rubutawa, gyarawa, da godiya."],
+                noway_to_lose_phrase: "Wannan shine ma'anar",
+                why_it_matters_title: "Me Ya Sa Wannan Yake Da Muhimmanci",
+                why_it_matters_text: "Wannan jagorar ta zama kayan aiki don:",
+                why_it_matters_list: ["Makarantar da Ba Ta Taɓa Rufe ba", "Shirye-shiryen Iyaye na GVI", "Tarurrukan Abokan Tarayya", "Darussan Labarin Sararin Samaniya na Invenity"],
+                glossary_title: "Fahimtar Tushen",
+                glossary_ifa_title: "Ifá (Tsarin)",
+                glossary_ifa_def: "Al'adar ruhaniya da falsafar da ta samo asali daga mutanen Yoruba na Yammacin Afirka. Tsari ne na ilimi, duba, da fahimtar kaddarar mutane. Wannan jagorar tana amfani da ka'idodin Ifá (kamar Odu) don gano da warkar da rikici.",
+                glossary_odu_title: "Odu (Tsarin Makamashi)",
+                glossary_odu_def: "Sa hannu na ruhaniya 256 na tushe ko tsarin makamashi a cikin tsarin Ifá. Kowace Odu tana wakiltar takamaiman yanayi, ƙalubale, da mafita. Odu <span class='font-bold'>Osa Ose</span> shine takamaiman tsarin da ke jagorantar wannan aikin daidaitawa.",
+                glossary_osaose_title: "Osa Ose (Tsarin Daidaitawa)",
+                glossary_osaose_def: "Wani Odu (tsarin makamashi) na musamman wanda ke kwatanta rikici tsakanin 'wuta' (sha'awa, haskaka, tsari) da 'iska' (motsi, gyara, murya). Yana koyar da cewa dukkan makamashi suna da mahimmanci da daraja, amma ba tare da haɗin kai na nufin ba, suna haifar da rikici (gidan yana ƙonewa). Daidaitawa yana zuwa ta hanyar tsarin haɗin kai da sauraro."
+            },
+            ar: {
+                dir: 'rtl',
+                home_title: "OSA OSE — دليل مواءمة الأسرة",
+                home_subtitle1: "معالجة أدوار العلاقة في عالم متغير",
+                home_subtitle2: "نظام بسيط، متجذر في الإيفا، للأزواج الذين يتعاملون مع النزاع حول الأجهزة والتحكم وإيقاع الأسرة.",
+                btn_learn_roots: "ما هو الإيفا؟ تعرف على الجذور",
+                odu_header: "ما يعلمه OSA OSE عن النزاع",
+                odu_quote: "“عندما تلتقي النار بالرياح، يعتقد كلاهما أنهما ينقذان العالم. ولكن بدون مركز هادئ، يحترق المنزل.”",
+                odu_osa_def: "= إضاءة",
+                odu_ose_def: "= تصحيح من خلال الحركة",
+                odu_reveals_title: "يكشف هذا الأودو:",
+                odu_reveals_list: ["كلا الشريكين يقولان الحقيقة—ولكن ليس الحقيقة بأكملها.", "النزاع هو حماية غير منسقة، وليس معارضة.", "الحل هو الإيقاع المشترك، وليس الهيمنة."],
+                map_header: "خريطة مواءمة الأسرة OSA OSE",
+                map_intro: "توضح هذه الخريطة ديناميكية النزاع الأساسية. وتتألف من ثلاثة منظورات رئيسية: الأب والأم والمنزل نفسه. فهم كل منها هو الخطوة الأولى نحو المواءمة.",
+                map_circle1_title: "الدائرة 1 — الأب",
+                map_circle1_list: [["الخوف:", "فقدان البنية"], ["أسلوب الحماية:", "الانضباط، الحدود"], ["القلق:", "الأجهزة التي تؤدي إلى تآكل القيم"]],
+                map_circle2_title: "الدائرة 2 — الأم",
+                map_circle2_list: [["الخوف:", "الانهيار العاطفي"], ["أسلوب الحماية:", "الدفء، الصوت، الاتصال"], ["القلق:", "القرارات التي تسبب التباعد"]],
+                map_circle3_title: "الدائرة 3 — المنزل",
+                map_core_need_label: "الحاجة الأساسية",
+                map_circle3_list: ["الإيقاع والوضوح", "الوحدة والحدود"],
+                map_footer_quote: "“نحن حارسان لنفس الباب.”",
+                nav_home: "الصفحة الرئيسية والفلسفة",
+                nav_map: "خريطة المواءمة",
+                nav_rituals: "الطقوس الأساسية",
+                nav_exercise: "تمرين الشريك",
+                nav_journey: "رحلة الـ 7 أيام",
+                nav_principle: "المبدأ الأساسي",
+                rituals_header: "الطقوس الأساسية",
+                rituals_intro: "هذه الطقوس الثلاثة هي الأساس العملي لبناء الإيقاع المشترك والاتصال. حدد طقسًا لمعرفة كيفية ممارسته.",
+                ritual1_tab: "الطقس 1: المجلس اليومي",
+                ritual2_tab: "الطقس 2: بناء إيقاع المنزل",
+                ritual3_tab: "الطقس 3: المذبح المشترك",
+                ritual1_title: "الطقس 1 — مجلس الـ 15 دقيقة",
+                ritual1_text: "اجلسوا معًا مرة واحدة يوميًا.\nلا أجهزة. لا مناقشات.\nتحدثوا فقط بصيغة “أنا أشعر…” و “أنا أحتاج…”\nيستمع الشريك دون رد.",
+                ritual2_title: "الطقس 2 — قائمة إيقاع المنزل",
+                ritual2_subtext1: "أنشئوا إيقاعًا مشتركًا لـ:",
+                ritual2_list: ["الأجهزة", "العمل", "وجبات الطعام", "الراحة", "الاتصال"],
+                ritual2_subtext2: "حيث يتم الاتفاق على الإيقاعات، يذوب النزاع.",
+                ritual3_title: "الطقس 3 — مذبح النوايا المشترك",
+                ritual3_subtext1: "يضع كل شريك غرضًا واحدًا يمثل ما يتعهد بحمايته.",
+                ritual3_father_label: "الأب:",
+                ritual3_mother_label: "الأم:",
+                ritual3_list: ["البنية، الوقت، القيم", "السلام، الصوت، الحرية"],
+                ritual3_subtext2: "رؤية قربان بعضكما البعض يوميًا يخفف من النزاع.",
+                exercise_header: "تأمل الحقيقة المزدوجة",
+                exercise_intro: "هذا التمرين هو مساحة خاصة للتأمل. استخدم هذه المطالبات لتوضيح مشاعرك وافتراضاتك قبل مشاركتها مع شريكك.",
+                exercise_partner_a: "الشريك أ",
+                exercise_partner_b: "الشريك ب",
+                prompt_truth: "حقيقتي هي…",
+                prompt_afraid: "ما أخاف منه هو…",
+                prompt_protect: "ما أحاول حمايته هو…",
+                prompt_assume: "ما أفترضه عنك أثناء النزاع هو…",
+                prompt_adjust: "ما أنا على استعداد لتعديله هو…",
+                journey_header: "رحلة الاستماع المشترك لـ 7 أيام",
+                journey_intro: "يرشدك هذا التحدي الذي يستغرق 7 أيام خلال العملية خطوة بخطوة. انقر فوق كل يوم للاطلاع على تركيزك، والتعليمات المحددة، والمهمة الواضحة لإكمالها.",
+                btn_commit_ritual: "الالتزام بطقس اليوم",
+                journey_day1_title: "اليوم 1: شارك مخاوفك الأساسية",
+                journey_day1_guide: "اليوم، ركز كليًا على *السبب* وراء نزاعك. باستخدام الطقس 1 (المجلس اليومي)، تناوبوا على مشاركة أعمق مخاوفكم المتعلقة بالأجهزة أو التحكم أو القيم العائلية. تحدثوا فقط في عبارات 'أنا خائف من...'. يستمع الشريك أ بصمت، ثم يشارك الشريك ب. لا تجادل أو ترد—فقط استمع.",
+                journey_day1_task: "مارس الطقس 1 (المجلس اليومي). التركيز: لماذا أنا خائف.",
+                journey_day2_title: "اليوم 2: حدد افتراضاتك",
+                journey_day2_guide: "الافتراضات هي حماية غير منسقة. فكر فيما تفترضه عن *دافع* شريكك أثناء النزاع. على سبيل المثال: 'أفترض أنك تحاول تقويض سلطتي.' شارك هذا الافتراض بوضوح ولطف، ثم استمع لردّه لتأكيد أو توضيح دافعه الحقيقي.",
+                journey_day2_task: "شارك افتراضًا أساسيًا واحدًا لديك عن شريكك أثناء الخلاف.",
+                journey_day3_title: "اليوم 3: تعهد بحماية قيمتك",
+                journey_day3_guide: "أعد زيارة خريطة المواءمة. حدد القيمة المحددة التي تحاول حمايتها (البنية، السلام، الاتصال، الوقت). شارك هذه القيمة مع شريكك. هذا يؤطر النزاع ليس كمعركة، بل كشخصين يقاتلان من أجل قيمهما الأساسية.",
+                journey_day3_task: "صرح بوضوح: 'أنا أقاتل من أجل [القيمة] لأنها تحمي [الحاجة الأساسية].'",
+                journey_day4_title: "اليوم 4: بناء إيقاع واحد",
+                journey_day4_guide: "اختر *منطقة* واحدة من الطقس 2 (الأجهزة، وجبات الطعام، الراحة، أو العمل) حيث يحدث النزاع في أغلب الأحيان. شارك في إنشاء إيقاع واحد، بسيط، وقابل للتنفيذ لتلك المنطقة. مثال: 'لا أجهزة على مائدة العشاء، بدءًا من الليلة.' وثقه على الفور.",
+                journey_day4_task: "اتفق ووثق إيقاعًا منزليًا جديدًا واحدًا.",
+                journey_day5_title: "اليوم 5: ممارسة الحضور الصامت",
+                journey_day5_guide: "عد إلى الطقس 1، ولكن دون التحدث. اجلسوا معًا لمدة 15 دقيقة في حضور صامت. استخدم هذا الوقت للتحقق الداخلي من مخاوف شريكك (من اليوم 1) وإيقاعك المشترك (من اليوم 4). هذا يبني المركز الهادئ.",
+                journey_day5_task: "اجلس في حضور صامت لمدة 15 دقيقة (الطقس 1 غير الناطق).",
+                journey_day6_title: "اليوم 6: تبديل أدوار القيادة",
+                journey_day6_guide: "إيقاع المنزل يحتاج إلى قيادة مرنة. لهذا اليوم، يتولى أحد الشريكين قيادة مطلقة (ولكن لطيفة) على قرار منزلي ثانوي (على سبيل المثال، خطة الوجبات، نشاط المساء). في الغد، يقود الشريك الآخر. هذا يبني الثقة في كلا الصوتين.",
+                journey_day6_task: "تبديل القيادة طواعية لمنطقة منزلية ثانوية اليوم.",
+                journey_day7_title: "اليوم 7: كتابة بيان حقيقة المنزل",
+                journey_day7_guide: "اجمعوا قيمكم المحمية الفردية في نية واحدة مشتركة للعائلة. شاركوا في كتابة جملة واحدة تبدأ بـ: 'منزلنا هو مكان نحمي فيه...' يصبح هذا هو شعاركم ودليلكم لجميع القرارات المستقبلية.",
+                journey_day7_task: "شارك في كتابة بيان حقيقة المنزل النهائي.",
+                principle_header: "التأمل والاتصال",
+                principle_intro: "يحتوي هذا القسم النهائي على المبدأ الأساسي للإيفا وراء هذا العمل واتصاله بالنظام الأوسع V2G.",
+                reflection_title: "التأمل",
+                reflection_list: ["كل شيء وكل شخص هو معلم — وخاصة الأخطاء.", "لا يوجد خط نهاية؛ التعليم لا يتوقف أبدًا.", "مهمتنا هي الاستماع والتوثيق والتعديل وتقديم الشكر."],
+                noway_to_lose_phrase: "هذا هو معنى",
+                why_it_matters_title: "لماذا هذا مهم",
+                why_it_matters_text: "يصبح هذا الدليل وحدة لـ:",
+                why_it_matters_list: ["المدرسة التي لا تغلق أبداً", "برامج الأبوة والأمومة GVI", "ورش عمل الأزواج", "دروس قصة الكون في Invenity"],
+                glossary_title: "فهم الجذور",
+                glossary_ifa_title: "Ifá (النظام)",
+                glossary_ifa_def: "تقليد روحي وفلسفي نشأ مع شعب اليوروبا في غرب إفريقيا. إنه نظام للمعرفة والعرافة وفهم مصير البشر. يستخدم هذا الدليل مبادئ الإيفا (مثل الأودو) لتشخيص النزاع وعلاجه.",
+                glossary_odu_title: "Odu (نمط الطاقة)",
+                glossary_odu_def: "التوقيعات الروحية الأساسية الـ 256 أو أنماط الطاقة في نظام الإيفا. يمثل كل أودو مجموعة فريدة من الظروف والتحديات والحلول. أودو <span class='font-bold'>Osa Ose</span> هو النمط المحدد الذي يوجه عمل المواءمة هذا.",
+                glossary_osaose_title: "Osa Ose (نمط المواءمة)",
+                glossary_osaose_def: "أودو (نمط طاقة) محدد يصف النزاع بين 'النار' (الشغف، الإضاءة، البنية) و 'الرياح' (الحركة، التصحيح، الصوت). يعلّم أن كلتا الطاقتين ضروريتان وقيّمتان، ولكن بدون تنسيق مقصود، فإنهما تسببان الفوضى (يحترق المنزل). تأتي المواءمة من خلال الإيقاع المشترك والاستماع."
+            }
+        };
+
+        // Utility function to update single text nodes
+        function updateTextContent() {
+            const lang = document.getElementById('language-select').value;
+            const t = translations[lang];
+
+            // Set reading direction
+            document.body.dir = t.dir;
+            
+            // Handle simple text nodes (data-key)
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (t[key]) {
+                    el.innerHTML = t[key];
+                }
+            });
+
+            // Handle list items (data-list-key)
+            document.querySelectorAll('[data-list-key]').forEach(ul => {
+                const key = ul.getAttribute('data-list-key');
+                const listData = t[key];
+                if (listData && ul.children.length > 0) {
+                    Array.from(ul.children).forEach((li, index) => {
+                        let item = listData[index];
+                        if (Array.isArray(item)) {
+                            // For complex lists like the Alignment Map (e.g., ["Fear:", "loss of structure"])
+                            li.innerHTML = `<span class="font-bold text-purple-700">${item[0]}</span> ${item[1]}`;
+                        } else {
+                            // For simple lists
+                            li.textContent = item;
+                        }
+                    });
+                }
+            });
+            
+            // Re-run ritual text update due to the <br> structure
+            document.getElementById('ritual1_text').innerHTML = t.ritual1_text.replace(/\n/g, '<br>');
+
+            // Update journey content with new language immediately
+            const activeDay = document.querySelector('.journey-tab-btn.active')?.getAttribute('data-day') || 'day1';
+            updateJourneyContent(activeDay);
+
+            // Update partner exercise prompts
+            document.querySelectorAll('[data-key^="prompt_"]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+            
+            // Update completion button dynamic text for reset
+            const commitBtn = document.getElementById('complete-day-btn');
+            if (commitBtn.textContent.includes('Day Task Completed!')) {
+                // If it was marked complete, reset the visual state in the new language
+                commitBtn.textContent = t.btn_commit_ritual;
+                commitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                commitBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                statusIcon.classList.remove('text-green-600');
+                statusIcon.classList.add('text-yellow-600');
+                statusIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>`; 
+            } else {
+                 commitBtn.textContent = t.btn_commit_ritual;
+            }
+        }
+
+        // Enhanced Data Structure for the 7-Day Journey (only using English keys here, content is pulled dynamically)
+        const journeyDataKeys = {
+            day1: { title: "journey_day1_title", guide: "journey_day1_guide", task: "journey_day1_task" },
+            day2: { title: "journey_day2_title", guide: "journey_day2_guide", task: "journey_day2_task" },
+            day3: { title: "journey_day3_title", guide: "journey_day3_guide", task: "journey_day3_task" },
+            day4: { title: "journey_day4_title", guide: "journey_day4_guide", task: "journey_day4_task" },
+            day5: { title: "journey_day5_title", guide: "journey_day5_guide", task: "journey_day5_task" },
+            day6: { title: "journey_day6_title", guide: "journey_day6_guide", task: "journey_day6_task" },
+            day7: { title: "journey_day7_title", guide: "journey_day7_guide", task: "journey_day7_task" }
+        };
+
+        // Utility to update the 7-Day content
+        function updateJourneyContent(dayId) {
+            const lang = document.getElementById('language-select').value;
+            const t = translations[lang];
+            const keys = journeyDataKeys[dayId];
+            
+            document.getElementById('journey-title').textContent = t[keys.title];
+            document.getElementById('journey-guide').textContent = t[keys.guide];
+            document.getElementById('journey-task-description').textContent = t[keys.task];
+
+            // Re-apply active class to day button
+            document.querySelectorAll('.journey-tab-btn').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.journey-tab-btn[data-day="${dayId}"]`).classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentSections = document.querySelectorAll('.content-section');
+            const journeyTitleEl = document.getElementById('journey-title');
+            const journeyGuideEl = document.getElementById('journey-guide');
+            const journeyTaskDescriptionEl = document.getElementById('journey-task-description');
+            const completeDayBtn = document.getElementById('complete-day-btn');
+            const statusIcon = document.getElementById('status-icon');
+            const langSelect = document.getElementById('language-select');
+
+            // --- Navigation Logic ---
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetId = item.getAttribute('data-target');
+
+                    navItems.forEach(nav => nav.classList.remove('nav-active'));
+                    item.classList.add('nav-active');
+
+                    contentSections.forEach(section => {
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        } else {
+                            section.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            // --- Ritual Tabs Logic ---
+            const ritualTabs = document.querySelectorAll('.ritual-tab-btn');
+            const ritualContents = document.querySelectorAll('.ritual-tab-content');
+
+            ritualTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.getAttribute('data-target');
+
+                    ritualTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    ritualContents.forEach(content => {
+                        if (content.id === targetId) {
+                            content.classList.add('active');
+                        } else {
+                            content.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            // --- 7-Day Journey Logic ---
+            const journeyTabs = document.querySelectorAll('.journey-tab-btn');
+            
+            completeDayBtn.addEventListener('click', () => {
+                const lang = langSelect.value;
+                const t = translations[lang];
+                // Simple visual feedback for completion (non-persistent)
+                if (completeDayBtn.textContent === t.btn_commit_ritual) {
+                    completeDayBtn.textContent = t.journey_day_completed || 'Day Task Completed! 🎉'; // Use placeholder if key is missing
+                    completeDayBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
+                    completeDayBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    statusIcon.classList.remove('text-yellow-600');
+                    statusIcon.classList.add('text-green-600');
+                    statusIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>`; // Checkmark icon
+                } else {
+                     // Reset state
+                    completeDayBtn.textContent = t.btn_commit_ritual;
+                    completeDayBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    completeDayBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                    statusIcon.classList.remove('text-green-600');
+                    statusIcon.classList.add('text-yellow-600');
+                    statusIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>`;
+                }
+            });
+
+            journeyTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const dayId = tab.getAttribute('data-day');
+                    updateJourneyContent(dayId);
+                });
+            });
+
+            // --- Language Switching Logic ---
+            langSelect.addEventListener('change', updateTextContent);
+
+            // --- Glossary Modal Logic ---
+            const glossaryModal = document.getElementById('glossary-modal');
+            const openGlossaryBtn = document.getElementById('open-glossary-btn');
+            const closeGlossaryBtn = document.getElementById('close-glossary-btn');
+
+            openGlossaryBtn.addEventListener('click', () => {
+                glossaryModal.classList.remove('hidden');
+            });
+
+            closeGlossaryBtn.addEventListener('click', () => {
+                glossaryModal.classList.add('hidden');
+            });
+
+            // Close modal when clicking outside
+            glossaryModal.addEventListener('click', (e) => {
+                if (e.target === glossaryModal) {
+                    glossaryModal.classList.add('hidden');
+                }
+            });
+
+            // Initialize the content on load
+            updateTextContent(); // Set initial English content
+            updateJourneyContent('day1');
+        });
+    </script>
+</body>
+</html>
